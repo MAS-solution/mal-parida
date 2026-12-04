@@ -329,7 +329,35 @@ $('archivo').addEventListener('change', function () {
     alert('No se pudo subir la foto. Probá de nuevo.\n\n' + (err && err.message || err));
   }).then(function () { $('subiendo').classList.remove('on'); });
 });
+// Fotos HEIC/HEIF (celulares): el navegador no las abre; se pasan a JPG con heic2any (se carga solo si hace falta).
+var HEIC_JS = 'https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js';
+var HEIC_SRI = 'sha384-OTofQ0MEeiSgh62havBcemCIK0gqj809wX6UA0uPISNMRnR6NZyCdGzX3SbLrgwL';
+function esHeic(file) {
+  if (/hei[cf]/i.test(file.type) || /\.hei[cf]$/i.test(file.name || '')) return Promise.resolve(true);
+  return file.slice(4, 12).arrayBuffer().then(function (b) {
+    var t = String.fromCharCode.apply(null, new Uint8Array(b));
+    return /^ftyp(heic|heix|hevc|hevx|heim|heis|mif1|msf1)/.test(t);
+  }).catch(function () { return false; });
+}
+function cargarHeic() {
+  if (window.heic2any) return Promise.resolve();
+  return new Promise(function (ok, mal) {
+    var s = document.createElement('script'); s.src = HEIC_JS; s.integrity = HEIC_SRI; s.crossOrigin = 'anonymous';
+    s.onload = ok; s.onerror = function () { mal(new Error('No se pudo cargar el convertidor de fotos. Revisá la conexión.')); };
+    document.head.appendChild(s);
+  });
+}
 function achicar(file, max, calidad) {
+  return achicarDirecto(file, max, calidad).catch(function (err) {
+    return esHeic(file).then(function (si) {
+      if (!si) throw err;
+      return cargarHeic().then(function () {
+        return window.heic2any({ blob: file, toType: 'image/jpeg', quality: 0.92 });
+      }).then(function (jpg) { return achicarDirecto(Array.isArray(jpg) ? jpg[0] : jpg, max, calidad); });
+    });
+  });
+}
+function achicarDirecto(file, max, calidad) {
   return new Promise(function (ok, mal) {
     var img = new Image(), u = URL.createObjectURL(file);
     img.onload = function () {
@@ -339,7 +367,7 @@ function achicar(file, max, calidad) {
       URL.revokeObjectURL(u);
       c.toBlob(function (b) { b ? ok(b) : mal(new Error('No se pudo leer la foto')); }, 'image/jpeg', calidad);
     };
-    img.onerror = function () { URL.revokeObjectURL(u); mal(new Error('Ese archivo no es una foto que el navegador pueda abrir')); };
+    img.onerror = function () { URL.revokeObjectURL(u); mal(new Error('Ese archivo no es una foto que el navegador pueda abrir. Probá sacarle una captura de pantalla a la foto y subí la captura.')); };
     img.src = u;
   });
 }
