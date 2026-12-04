@@ -181,7 +181,7 @@ function listaTextos(ruta, etiqueta, nuevoTxt) {
 var SECCIONES = [
   { t: 'Modelos', d: 'fotos, nombres y precios', abierta: true, h: function () {
     var l = C.colecciones.modelos, r = 'colecciones.modelos';
-    return campo('colecciones.titulo', 'Título', { ayuda: DORADO }) +
+    return campo('colecciones.eyebrow', 'Texto chiquito arriba del título') + campo('colecciones.titulo', 'Título', { ayuda: DORADO }) +
       l.map(function (m, i) {
         var p = r + '.' + i;
         return '<div class="item' + (m.oculto ? ' oculto' : '') + '"><div class="fila">' + fotoUna(p + '.foto') + '<div>' +
@@ -208,7 +208,7 @@ var SECCIONES = [
     }).join('');
   } },
   { t: 'Cómo funciona', d: 'los 4 pasos', h: function () {
-    return campo('proceso.titulo', 'Título', { ayuda: DORADO }) + C.proceso.pasos.map(function (s, i) {
+    return campo('proceso.eyebrow', 'Texto chiquito arriba del título') + campo('proceso.titulo', 'Título', { ayuda: DORADO }) + C.proceso.pasos.map(function (s, i) {
       return '<div class="item">' + campo('proceso.pasos.' + i + '.t', 'Paso ' + (i + 1)) + campo('proceso.pasos.' + i + '.s', 'Explicación', { area: true }) + '</div>';
     }).join('');
   } },
@@ -234,18 +234,18 @@ var SECCIONES = [
       campo('medidas.talleExtra', 'Renglón final de la tabla', { ayuda: 'Vacío = no aparece.' }) + campo('medidas.nota', 'Aclaración debajo de la tabla');
   } },
   { t: 'Fotos del taller', d: 'galería', h: function () {
-    return campo('taller.titulo', 'Título', { ayuda: DORADO }) + campo('taller.texto', 'Texto') +
+    return campo('taller.eyebrow', 'Texto chiquito arriba del título') + campo('taller.titulo', 'Título', { ayuda: DORADO }) + campo('taller.texto', 'Texto') +
       listaFotos('taller.fotos', 'Fotos', 'Si sacás todas, la sección no aparece.', true);
   } },
   { t: 'Telas y colores', d: 'catálogo de telas', h: function () {
     var l = C.telas.items, r = 'telas.items';
-    return campo('telas.titulo', 'Título', { ayuda: DORADO }) + campo('telas.texto', 'Texto', { area: true }) +
+    return campo('telas.eyebrow', 'Texto chiquito arriba del título') + campo('telas.titulo', 'Título', { ayuda: DORADO }) + campo('telas.texto', 'Texto', { area: true }) +
       l.map(function (t, i) {
         return '<div class="item"><div class="fila">' + fotoUna(r + '.' + i + '.foto', '', true) + '<div>' + campo(r + '.' + i + '.nombre', 'Nombre de la tela') + '</div></div>' + controles(r, i, l.length) + '</div>';
       }).join('') + '<button class="agregar" data-agregar="' + r + '" data-nuevo="tela">+ Agregar tela</button>';
   } },
   { t: 'Formulario de pedido', d: 'textos y opciones', h: function () {
-    return campo('pedido.titulo', 'Título', { ayuda: DORADO }) + campo('pedido.texto', 'Texto', { area: true }) +
+    return campo('pedido.eyebrow', 'Texto chiquito arriba del título') + campo('pedido.titulo', 'Título', { ayuda: DORADO }) + campo('pedido.texto', 'Texto', { area: true }) +
       listaTextos('pedido.opciones', 'Opciones de "Qué querés"', 'Agregar opción') +
       campo('pedido.ayudaNotas', 'Ejemplo en "Algo más que quieras contarnos"', { area: true }) +
       '<div class="ayuda" style="margin-top:8px">La lista de modelos y de telas del formulario se arma sola con lo que cargues arriba.</div>';
